@@ -38,9 +38,3 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
-        continue-on-error: true
-      # Pages refuses a deploy while the previous one is still settling; it can take over five minutes, so wait and try once more
-      - if: steps.deploy.outcome == 'failure'
-        run: sleep 330
-      - if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
