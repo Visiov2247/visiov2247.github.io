@@ -1400,7 +1400,8 @@ async function refresh() {
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
 $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
-$("m-basic").onclick = () => setMode("basic", true); $("m-adv").onclick = () => setMode("advanced", true);
+// one switch: tapping either half flips to the other view
+$("m-basic").onclick = $("m-adv").onclick = () => setMode(mode === "basic" ? "advanced" : "basic", true);
 $("themebtn").onclick = () => setTheme(theme === "dark" ? "light" : "dark", true);
 setTheme(theme, false); setUnits(units); setMode(mode, false);
 sceneKick();
