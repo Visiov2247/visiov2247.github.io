@@ -690,6 +690,20 @@ html[data-mode=basic] .two{display:none}
   .live .long{display:none}
   .modeseg{grid-column:3;grid-row:2;justify-self:end}
 }
+/* Smooth scrolling on phones.
+   1. The coloured backdrop is its own fixed layer, so scrolling never repaints it (a fixed body background does).
+   2. Phones skip the live blur behind the pinned header and map buttons; a nearly solid fill reads the same. */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);pointer-events:none;transform:translateZ(0)}
+@media (max-width:760px), (pointer:coarse){
+  .bar .wrap,.mapctl,.mbtn,.mapbtns .mbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root{--glass-strong:rgba(255,255,255,.94)}
+  html[data-theme=dark]{--glass-strong:rgba(22,31,50,.95)}
+  .facts,.chartbox,.scene,#wavebox,.tabs,.next24,.onboard,.daytiles,.hero,.bar .wrap{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -10px rgba(20,45,95,.35)}
+  html[data-theme=dark] .facts,html[data-theme=dark] .chartbox,html[data-theme=dark] .scene,html[data-theme=dark] #wavebox,html[data-theme=dark] .tabs,html[data-theme=dark] .next24,html[data-theme=dark] .onboard,html[data-theme=dark] .daytiles,html[data-theme=dark] .hero,html[data-theme=dark] .bar .wrap{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.7)}
+  .hero .facts{box-shadow:none}
+  .ping{animation:none;opacity:0}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -999,7 +1013,15 @@ function drawScene(t) {
   $("shipg").setAttribute("transform", `translate(0 ${(SEA_Y - (s / n) * PX * .8).toFixed(2)}) rotate(${ang.toFixed(2)} ${SHIP_X + SHIP_L / 2} 0)`);
 }
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-function loop(ms) { drawScene(still.matches ? 0 : ms / 1000); if (!still.matches) requestAnimationFrame(loop); }
+let sceneOn = false, sceneRun = false, sceneLast = 0;
+function loop(ms) {
+  if (still.matches || !sceneOn) { sceneRun = false; if (still.matches) drawScene(0); return; }
+  if (ms - sceneLast > 30) { sceneLast = ms; drawScene(ms / 1000); }      // about 30 frames a second is plenty
+  requestAnimationFrame(loop);
+}
+function sceneKick() { if (!sceneRun) { sceneRun = true; requestAnimationFrame(loop); } }
+if ("IntersectionObserver" in window) new IntersectionObserver(es => { sceneOn = es[0].isIntersecting; if (sceneOn) sceneKick(); }).observe($("scene"));
+else sceneOn = true;
 
 /* ---------- maps ---------- */
 const ICON = {
@@ -1381,8 +1403,8 @@ $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
 $("m-basic").onclick = () => setMode("basic", true); $("m-adv").onclick = () => setMode("advanced", true);
 $("themebtn").onclick = () => setTheme(theme === "dark" ? "light" : "dark", true);
 setTheme(theme, false); setUnits(units); setMode(mode, false);
-requestAnimationFrame(loop);
-still.addEventListener("change", () => requestAnimationFrame(loop));
+sceneKick();
+still.addEventListener("change", sceneKick);
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(renderChart, 120); }).observe($("chart"));
 setInterval(() => { renderFresh(); if (selT == null) renderSel(); }, 60000);
 setInterval(refresh, 5 * 60000); refresh();
