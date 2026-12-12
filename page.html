@@ -679,6 +679,17 @@ html[data-mode=basic] .two{display:none}
   .modeseg button{padding:7px 11px;font-size:13.5px}
 }
 @media (max-width:980px){.hbtns{justify-self:end}}
+/* header on phones of every size: logo, ship name, buttons on one row; status and the Basic/Advanced switch below.
+   Nothing may push past the right edge. */
+@media (max-width:760px){
+  .bar .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;padding:10px 12px 11px;border-radius:26px}
+  .home span{display:none}.home{padding-right:10px}
+  .bar .name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .hbtns{grid-column:3;grid-row:1;justify-self:end}
+  .live{grid-column:1/3;grid-row:2;min-width:0;overflow:hidden;padding-left:4px}
+  .live .long{display:none}
+  .modeseg{grid-column:3;grid-row:2;justify-self:end}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
