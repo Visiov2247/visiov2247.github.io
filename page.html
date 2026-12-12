@@ -1413,8 +1413,9 @@ function renderAll() {
   renderFresh(); renderIntro(); setScene(); renderChart(); renderTabs(); renderDays(); renderSources(); renderSel();
 }
 async function refresh() {
-  // Two copies of the data are published (this site and the tracker-data repo); use whichever is newer.
-  const urls = [window.MVU_DATA_URL || "data.json", "/tracker-data/data.json"], stamp = "?t=" + Math.floor(Date.now() / 60000);
+  // Three copies of the data are published (this site, the tracker-data repo, and a repo under a personal
+  // account whose schedule runs independently); use whichever is newest.
+  const urls = [window.MVU_DATA_URL || "data.json", "/tracker-data/data.json", "https://chahatdeep.github.io/mv-ushuaia-data/data.json"], stamp = "?t=" + Math.floor(Date.now() / 60000);
   const got = await Promise.all(urls.map(u => fetch(u + stamp, {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null)));
   const best = got.filter(d => d && d.generated && d.along && d.along.length).sort((a, b) => Date.parse(b.generated) - Date.parse(a.generated))[0];
   if (best && Date.parse(best.generated) > Date.parse(DATA.generated)) { DATA = best; renderAll(); }
