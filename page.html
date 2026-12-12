@@ -704,6 +704,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
   .hero .facts{box-shadow:none}
   .ping{animation:none;opacity:0}
 }
+/* Basic / Advanced: a pill that slides between the two halves */
+.modeseg{position:relative;isolation:isolate}
+.modepill{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:999px;background:var(--lens);box-shadow:var(--lens-shadow);pointer-events:none;z-index:0}
+.modeseg button,.modeseg button[aria-pressed=true]{position:relative;z-index:1;background:none;box-shadow:none}
+.modeseg button[aria-pressed=false]{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .modepill{transition:transform .36s cubic-bezier(.3,1.25,.4,1),width .3s var(--ease)}
+  .modeseg button{transition:color .2s}
+  .modeseg:active .modepill{filter:brightness(.97)}
+  @keyframes reveal{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .two.reveal{animation:reveal .38s var(--ease)}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -723,7 +735,7 @@ document.documentElement.setAttribute("data-mode",m)})();
   <div class="name">MV Ushuaia</div>
   <div class="live"><i class="dot" id="dot"></i><span id="fresh">Loading</span></div>
   <div class="seg modeseg" role="group" aria-label="How much detail to show">
-    <button id="m-basic" aria-pressed="true">Basic</button><button id="m-adv" aria-pressed="false">Advanced</button>
+    <span class="modepill" id="modepill"></span><button id="m-basic" aria-pressed="true">Basic</button><button id="m-adv" aria-pressed="false">Advanced</button>
   </div>
   <div class="hbtns">
     <button class="hbtn" id="unitbtn" aria-label="Switch units"></button>
@@ -1063,8 +1075,8 @@ function buildTabs() {
   $("towindy").innerHTML = ico("live"); $("zin").innerHTML = ico("plus"); $("zout").innerHTML = ico("minus"); $("play").innerHTML = ico("play");
   $("towindy").onclick = () => { embed = true; renderTabs(1); };
   $("backmap").onclick = () => { embed = false; renderTabs(-1); };
-  addEventListener("resize", movePill);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+  addEventListener("resize", movePill); addEventListener("resize", moveModePill);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { movePill(); moveModePill(); });
 }
 function movePill() {
   const T = $("tabs"), b = T.querySelector(`[data-k="${tab}"]`), p = $("tabpill"); if (!b || !p) return;
@@ -1385,7 +1397,16 @@ function setMode(m, save) {
   mode = m; document.documentElement.setAttribute("data-mode", m);
   if (save) try { localStorage.setItem("mvu-mode", m); } catch (e) {}
   $("m-basic").setAttribute("aria-pressed", m === "basic"); $("m-adv").setAttribute("aria-pressed", m === "advanced");
+  moveModePill();
+  if (save && m === "advanced") { const t = document.querySelector(".two"); t.classList.remove("reveal"); void t.offsetWidth; t.classList.add("reveal"); }
   if (m === "advanced" && DATA) { renderChart(); renderSel(); }
+}
+function moveModePill() {
+  const b = $(mode === "basic" ? "m-basic" : "m-adv"), p = $("modepill"); if (!b || !p || !b.offsetWidth) return;
+  const first = !p.dataset.ready;
+  if (first) p.style.transition = "none";
+  p.style.width = b.offsetWidth + "px"; p.style.transform = `translateX(${b.offsetLeft}px)`;
+  if (first) { void p.offsetWidth; p.style.transition = ""; p.dataset.ready = "1"; }
 }
 function setUnits(u) { units = u; try { localStorage.setItem("mvu-units", u); } catch (e) {} $("unitbtn").textContent = u === "us" ? "ft, °F" : "m, °C"; $("unitbtn").title = u === "us" ? "Switch to metres and °C" : "Switch to feet and °F"; renderAll(); }
 function renderAll() {
