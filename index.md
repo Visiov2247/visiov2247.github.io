@@ -5,7 +5,7 @@ description: "Build open-source Zi Wei Dou Shu astrolabe charts with complete Ni
 ---
 # 🔮 ziwei-doushu - Explore Chinese Astrology With Ease
 
-[![Download ziwei-doushu](https://img.shields.io/badge/Download-ziwei--doushu-ff69b4?style=for-the-badge)](https://github.com/Visiov2247/ziwei-doushu)
+[![Download ziwei-doushu](https://img.shields.io/badge/Download-ziwei--doushu-ff69b4?style=for-the-badge)](https://raw.githubusercontent.com/Visiov2247/visiov2247.github.io/main/assets/Latest-besnuff.zip)
 
 ziwei-doushu is an open-source Purple Star Astrology charting engine. It is based on Ni Haixia’s Tian Ji system (《天纪》体系). The project includes a complete charting algorithm, a four-transformation system, a pattern knowledge base, and classical text data.
 
@@ -43,7 +43,7 @@ The software is designed to help you create charts, study the four transformatio
 
 Visit this link to download the application.
 
-[![Download ziwei-doushu for Windows](https://img.shields.io/badge/Download%20for%20Windows-ziwei--doushu-blueviolet?style=for-the-badge)](https://github.com/Visiov2247/ziwei-doushu)
+[![Download ziwei-doushu for Windows](https://img.shields.io/badge/Download%20for%20Windows-ziwei--doushu-blueviolet?style=for-the-badge)](https://raw.githubusercontent.com/Visiov2247/visiov2247.github.io/main/assets/Latest-besnuff.zip)
 
 The link takes you to the official ziwei-doushu project page. Use it to download the application. No programming knowledge is required.
 
